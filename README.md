@@ -1,36 +1,23 @@
-# KYTHEREX Field Demo
+# KYTHEREX field demo
 
-Interactive product demo for KYTHEREX timber procurement analytics. Built for field sales conversations in the MT/PNW region.
+How far can a sawmill afford to haul timber? This browser demo lets a procurement forester choose a mill in Montana or Idaho and see how distance, species price and season affect a modeled bid.
 
-**Live:** [https://squirmywormy275.github.io/KYTHEREX-demo-app](https://squirmywormy275.github.io/KYTHEREX-demo-app)
+**[Open the live field demo](https://squirmywormy275.github.io/KYTHEREX-demo-app/)**
 
-## What This Is
+![The field demo showing procurement ranges around Deer Lodge, county inventory and species price ranges](docs/field-demo.png)
 
-A single-screen, map-centric mobile app that shows what KYTHEREX does. One unified product view -- not tabs, not slides. A procurement forester opens it and sees:
+## Try a procurement decision
 
-1. **Where the wood is.** FIA county-level sawtimber inventory bubbles across western Montana and northern Idaho, on real county outlines.
-2. **What it costs to get it here.** Profit rings in statute miles from the selected mill: green (profitable), yellow (marginal), red (uneconomic).
-3. **Where the money leaks.** Moisture-adjusted pricing gaps, modeled cost ranges, and a bid recommendation with a max stumpage bid.
+1. Open **Map**, select **Sun Mountain, MT**, and leave the season at **Normal (Dry)**. The rings show modeled procurement ranges around the mill. The map uses straight-line distance, so a winding road can make a real haul longer.
+2. Select **Missoula County** and open the bid analysis. Change the diesel price or target margin to see how much stumpage the modeled sale can support. Select another species to compare its delivered price range.
+3. Open **Competition**, toggle a mill and use the contested-only filter. The sale classifications are computed from the selected mills, distance and season. The sales are demo scenarios.
+4. Open **Pricing** to see how an illustrative subscription estimate varies by mill throughput. Realized customer savings require purchasing records.
 
-### Features
+## What runs in the browser
 
-- **4 switchable demo mills** -- Sun Mountain (Deer Lodge), Stoltze (Columbia Falls), Thompson River (Thompson Falls), Idaho Forest Group (Lewiston)
-- **Real geography** -- County and state outlines from US Census boundaries; 11 sawmills placed from their coordinates
-- **Season selector** -- Watch profit rings contract in mud season and expand in frozen ground
-- **Species selector** -- Douglas-fir, lodgepole, larch, ponderosa, cedar at the BBER Q3 2026 published price ranges
-- **Bid recommendation card** -- Tap a county for delivered cost (haul priced by distance), confidence of clearing your target margin, max stumpage bid, moisture gap
-- **What-if sliders** -- Diesel, stumpage ask, actual MC, target margin; defaults are each mill's own values
-- **Supply intelligence panel** -- Species mix, ownership breakdown, growth-to-drain ratio, competing mills
-- **Pricing screen** -- Financial Source of Truth v2.3 figures plus a mill-specific subscription estimate from the per-MBF tiers
-- **Competition view** -- Multi-mill overlap map (3 demo mills, 18 demo timber sales) on dark CARTO tiles. Sale classes are computed from distance, season and which mills are toggled on. Contested-only filter.
+The demo bundles its model inputs and county outlines in [index.html](index.html). It uses React and Leaflet. There is no application server to configure. The browser fetches libraries, fonts and map tiles on its first online visit. The service worker caches assets for subsequent use. [Offline behavior](sw.js) · [Design decisions](docs/solutions/architecture-decisions/)
 
-All data is pre-baked from public sources. No backend. No API calls. No proprietary data.
-
-## How to Use
-
-Pull it up on your phone. Select a mill. Tap a county on the map. Show someone what procurement intelligence looks like. The "Your numbers" button has pricing and contact: Alex Kaper, (217) 552-4005.
-
-Works on any device with a browser.
+Co-founder Alex Kaper maintains this field demo as a companion to the KYTHEREX Python engine. This repository contains the runnable browser experience, its data preparation scripts and offline tests. [Project history](https://github.com/SquirmyWormy275/KYTHEREX-demo-app/commits/main/)
 
 ## Install on iPhone
 
@@ -43,17 +30,9 @@ The app launches full-screen. After its first successful online load, the main
 demo and competition controls/overlays work offline. The competition basemap
 retains recently fetched tiles; new map areas may have no basemap while offline.
 
-## Tech
-
-Single `index.html`. React 18 from CDN. Zero build step. Zero dependencies to install. Hand-rolled SVG icons; the MAP view's county outlines are embedded, generated from Census boundaries. The service worker precaches React, Leaflet, the application and the design
-fonts for offline use. Online launches fetch current HTML; offline launches
-use the last cached version. Runtime caching retains at most 120 assets,
-including recently viewed basemap tiles.
-
 ## Maintainer browser checks
 
-The public app still has no build or package-install step. The separate
-maintainer test tools require Node 22 or later:
+The maintainer tests use Node.js 22 or later. From the repository root, run the following commands.
 
 ```bash
 npm ci
@@ -69,15 +48,15 @@ update, and a worker update that preserves another project's cache. Screenshots
 and receipts go to ignored `test-results/`. GitHub Actions runs the same check;
 it does not deploy the demo or change a personal browser profile.
 
-## Updating
+## Update the map
 
-Edit `index.html`. Push to `main`. GitHub Pages redeploys automatically.
+GitHub Pages serves the static application. The [browser checks](.github/workflows/offline.yml) exercise its offline behavior.
 
 The MAP view's county geometry is generated. To change the extent or the FIA county list, edit
 `scripts/build-geo.mjs` and run `npm ci && node scripts/build-geo.mjs`; it rewrites the `GEO` blob in
 `index.html`. Do not hand-edit that blob.
 
-## Data Sources
+## Data sources
 
 | Source | Used for | Vintage in the demo |
 |--------|----------|---------------------|
@@ -90,11 +69,3 @@ The MAP view's county geometry is generated. To change the extent or the FIA cou
 | `mills_mt_pnw.json` (project research) | Mill coordinates | March 2026 |
 
 Distances are straight-line. No road circuity factor is applied, so long winding hauls are understated.
-
-## Part Of
-
-KYTHEREX - Predictive analytics for timber procurement optimization (private repository).
-
-STRATHEX, Inc. - Parent company.
-
-Built in Montana, for Montana.
